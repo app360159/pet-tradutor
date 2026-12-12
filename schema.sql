@@ -1,5 +1,5 @@
 -- ============================================================
--- Pet Tradutor v5 — schema do Supabase
+-- Pet Tradutor v5.1 LIMPO — schema do Supabase
 -- Como usar: Supabase > SQL Editor > New query > cole TUDO > Run
 -- Pode rodar de novo sem apagar os dados (usa IF NOT EXISTS).
 -- ============================================================
@@ -87,11 +87,14 @@ create policy "pettradutor demo translations" on public.translations for all to 
 drop policy if exists "pettradutor demo routine" on public.routine;
 create policy "pettradutor demo routine" on public.routine for all to anon, authenticated using (true) with check (true);
 
+-- v5.1 LIMPO: seed SOMENTE com administrador e usuário demo.
+-- Nenhum pet, tradução, rotina ou alerta de exemplo é criado.
+-- O código PET-1234 fica livre como único código demo, para testar cadastro novo.
 -- Contas demo e código demo (para testar igual no notebook e nos celulares)
 insert into public.profiles (id, nome, email, senha, telefone, tipo, nome_pet)
 values
   ('demo-admin', 'Administrador Pet Tradutor', 'admin@pettradutor.app', 'Admin123', '(37) 99999-0001', 'admin', null),
-  ('demo-user', 'Usuário Exemplo', 'usuario@exemplo.app', 'Usuario123', '(37) 99999-0002', 'usuario', 'Luna')
+  ('demo-user', 'Usuário Exemplo', 'usuario@exemplo.app', 'Usuario123', '(37) 99999-0002', 'usuario', null)
 on conflict (id) do nothing;
 
 insert into public.invite_codes (id, codigo, criado_por)

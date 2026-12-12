@@ -90,3 +90,23 @@ export async function buscarRotina(email: string): Promise<DiaryEntry[] | null> 
     energia: Number(r.energia || 0), humor: String(r.humor || ''), obs: String(r.obs || ''),
   }));
 }
+
+export async function buscarPets(email: string): Promise<Pet[] | null> {
+  if (!supabase || !email) return null;
+  const { data, error } = await supabase.from('pets').select('*')
+    .eq('dono_email', email.toLowerCase()).order('criado_em', { ascending: true });
+  if (error || !data) return null;
+  return data.map((r: Record<string, unknown>) => {
+    const especie = String(r.especie || '') === 'gato' ? 'Gato' as const : 'Cão' as const;
+    // id local guardado no sufixo depois do e-mail, quando existir
+    const bruto = String(r.id || '');
+    const id = bruto.startsWith(email.toLowerCase() + '-') ? bruto.slice(email.length + 1) : bruto;
+    return {
+      id, nome: String(r.nome || 'Meu pet'), especie,
+      raca: String(r.raca || 'Sem raça definida'), idade: String(r.idade || '—'),
+      peso: String(r.peso || '—'), sexo: '—', emoji: especie === 'Gato' ? '🐱' : '🐶',
+      grad: especie === 'Gato' ? 'from-blue-800 via-cyan-500 to-lime-400' : 'from-lime-400 via-orange-500 to-rose-500',
+      cor: '#00cfff', personalidade: '', alimentacao: '', chip: '', vacinas: [], rotina: [],
+    };
+  });
+}

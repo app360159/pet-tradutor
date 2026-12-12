@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Home as HomeIcon, Mic, PawPrint, HeartPulse, Stethoscope, Sparkles, LogOut, ShieldCheck } from 'lucide-react';
-import { PETS, SEED_HISTORY, SEED_DIARY, SOUNDS, POSTURES, Screen, Translation, DiaryEntry } from './data';
+import { PET_PADRAO, SOUNDS, POSTURES, Screen, Translation, DiaryEntry, Pet } from './data';
 import { analisar, SimFlags, Analise } from './engine';
 import { seedAuth, sessaoAtual, sair, Sessao } from './auth';
 import { AuthWelcome, AuthLogin, AuthChooseRole, AuthRegister } from './components/Auth';
@@ -15,7 +15,7 @@ import History from './components/History';
 import SimBar from './components/SimBar';
 import { PetLogo, Wordmark } from './components/Brand';
 import { supabaseConfigurado, verificarSupabase } from './lib/supabase';
-import { sincronizarPets, enviarTraducao, buscarTraducoes, enviarRotina, buscarRotina } from './lib/sync';
+import { sincronizarPets, buscarPets, enviarTraducao, buscarTraducoes, enviarRotina, buscarRotina } from './lib/sync';
 
 function load<T>(key: string, fallback: T): T {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
@@ -23,17 +23,18 @@ function load<T>(key: string, fallback: T): T {
 function save(key: string, val: unknown) { try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ } }
 
 export default function App() {
-  // v3 — login/cadastro em telas separadas (localStorage, sem banco de dados)
+  // v5.1 LIMPO — login/cadastro em telas separadas; seed só com administrador e usuário
   const [sessao, setSessao] = useState<Sessao | null>(() => { seedAuth(); return sessaoAtual(); });
   const [authPasso, setAuthPasso] = useState<'boas' | 'login' | 'papel' | 'form'>('boas');
   const [papel, setPapel] = useState<'admin' | 'usuario'>('usuario');
   const [screen, setScreen] = useState<Screen>('inicio');
-  const [petId, setPetId] = useState('thor');
+  const [pets, setPets] = useState<Pet[]>(() => load('pettradutor_v51_pets', []));
+  const [petId, setPetId] = useState('');
   const [busca, setBusca] = useState('');
-  const [historico, setHistorico] = useState<Translation[]>(() => load('pettradutor_historico', SEED_HISTORY));
-  const [diary, setDiary] = useState<DiaryEntry[]>(() => load('pettradutor_diario', SEED_DIARY));
-  const [flags, setFlags] = useState<SimFlags>(() => load('pettradutor_flags', { naoComeu: false, dormiuDemais: false, naoPasseou: false, diasDoente: 0 }));
-  const [alerta, setAlerta] = useState<boolean>(() => load('pettradutor_alerta', true));
+  const [historico, setHistorico] = useState<Translation[]>(() => load('pettradutor_v51_historico', []));
+  const [diary, setDiary] = useState<DiaryEntry[]>(() => load('pettradutor_v51_diario', []));
+  const [flags, setFlags] = useState<SimFlags>(() => load('pettradutor_v51_flags', { naoComeu: false, dormiuDemais: false, naoPasseou: false, diasDoente: 0 }));
+  const [alerta, setAlerta] = useState<boolean>(() => load('pettradutor_v51_alerta', false));
   const [somSel, setSomSel] = useState('latido-agudo');
   const [posturaSel, setPosturaSel] = useState('relaxado');
   const [analyzing, setAnalyzing] = useState(false);
@@ -43,17 +44,23 @@ export default function App() {
   const [online, setOnline] = useState(false);
   const timer = useRef<number | null>(null);
 
-  const pet = useMemo(() => PETS.find(p => p.id === petId) || PETS[0], [petId]);
+  const pet = useMemo(() => pets.find(p => p.id === petId) || pets[0] || PET_PADRAO, [pets, petId]);
 
-  useEffect(() => save('pettradutor_historico', historico), [historico]);
-  useEffect(() => save('pettradutor_diario', diary), [diary]);
-  useEffect(() => save('pettradutor_flags', flags), [flags]);
-  useEffect(() => save('pettradutor_alerta', alerta), [alerta]);
+  useEffect(() => save('pettradutor_v51_historico', historico), [historico]);
+  useEffect(() => save('pettradutor_v51_diario', diary), [diary]);
+  useEffect(() => save('pettradutor_v51_flags', flags), [flags]);
+  useEffect(() => save('pettradutor_v51_alerta', alerta), [alerta]);
+  useEffect(() => save('pettradutor_v51_pets', pets), [pets]);
   useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
   useEffect(() => { verificarSupabase().then(setOnline).catch(() => setOnline(false)); }, []);
   useEffect(() => {
     if (!sessao || !online) return;
-    sincronizarPets(sessao.email, PETS).catch(() => undefined);
+    buscarPets(sessao.email).then((remotos) => {
+      if (remotos && remotos.length) setPets((prev) => {
+        const ids = new Set(prev.map((p) => p.id));
+        return [...prev, ...remotos.filter((p) => !ids.has(p.id))];
+      });
+    }).catch(() => undefined);
     buscarTraducoes(sessao.email).then((remotas) => {
       if (remotas && remotas.length) setHistorico((prev) => {
         const ids = new Set(prev.map((h) => h.id));
@@ -130,13 +137,18 @@ export default function App() {
   const dispararAlerta = () => {
     setFlags({ naoComeu: true, dormiuDemais: true, naoPasseou: true, diasDoente: 3 });
     setAlerta(true); setScreen('vet');
-    showToast('🚨 Alerta de veterinário disparado! Luna: miado agudo + sem apetite + dormindo demais há 3 dias.');
+    showToast(`🚨 Alerta de veterinário disparado para ${pet.nome}! Veja a aba Veterinário.`);
   };
   const resetar = () => {
     setFlags({ naoComeu: false, dormiuDemais: false, naoPasseou: false, diasDoente: 0 });
-    setAlerta(false); setHistorico(SEED_HISTORY); setDiary(SEED_DIARY); setResultado(null);
-    localStorage.removeItem('pettradutor_historico'); localStorage.removeItem('pettradutor_diario');
-    showToast('Tudo resetado para os dados iniciais. Pronto para testar de novo!');
+    setAlerta(false); setHistorico([]); setDiary([]); setResultado(null);
+    showToast('Simulação limpa. Nenhum dado de exemplo foi recriado.');
+  };
+
+  const adicionarPet = (novo: Pet) => {
+    setPets(prev => [...prev, novo]); setPetId(novo.id);
+    if (sessao) sincronizarPets(sessao.email, [novo]).catch(() => undefined);
+    showToast(`${novo.nome} cadastrado! Agora você já pode traduzir.`);
   };
 
   const nav: { id: Screen; label: string; icon: typeof HomeIcon }[] = [
@@ -184,16 +196,16 @@ export default function App() {
       </header>
 
       <main className="max-w-3xl mx-auto px-3 pt-4">
-        {screen === 'inicio' && <Home pets={PETS} selectedPet={pet} onSelectPet={setPetId} historico={historico} alertaAtivo={alerta} busca={busca} setBusca={setBusca} onGo={setScreen} onTraduzir={() => setScreen('tradutor')} />}
+        {screen === 'inicio' && <Home pets={pets} selectedPet={pet} onSelectPet={setPetId} historico={historico} alertaAtivo={alerta} busca={busca} setBusca={setBusca} onGo={setScreen} onTraduzir={() => setScreen('tradutor')} />}
         {screen === 'tradutor' && <Translator pet={pet} somSel={somSel} setSomSel={setSomSel} posturaSel={posturaSel} setPosturaSel={setPosturaSel} analyzing={analyzing} resultado={resultado} gravando={gravando} onGravar={onGravar} onAnalisar={() => rodarAnalise(somSel, posturaSel, flags)} onIrVet={() => setScreen('vet')} onAnalisarReal={(somId, m) => { setSomSel(somId); rodarAnalise(somId, posturaSel, flags, m); }} />}
-        {screen === 'pets' && <Pets pets={PETS} selectedPet={pet} onSelect={setPetId} onTraduzir={() => setScreen('tradutor')} />}
+        {screen === 'pets' && <Pets pets={pets} selectedPet={pet} onSelect={setPetId} onTraduzir={() => setScreen('tradutor')} onAddPet={adicionarPet} />}
         {screen === 'postura' && <Posture onUsarNoTradutor={(id) => { setPosturaSel(id); setScreen('tradutor'); }} />}
-        {screen === 'rotina' && <Routine diary={diary} pet={pet} historico={historico} onAdd={(e) => { setDiary(prev => [e, ...prev]); if (sessao) enviarRotina(sessao.email, pet.nome, e).catch(() => undefined); }} />}
-        {screen === 'vet' && <Vet alertaAtivo={alerta} historico={historico} diary={diary} onLimparAlerta={() => { setAlerta(false); showToast('Alerta marcado como resolvido. A IA continua monitorando.'); }} />}
+        {screen === 'rotina' && <Routine diary={diary} pet={pet} historico={historico} onGoPets={() => setScreen('pets')} onAdd={(e) => { setDiary(prev => [e, ...prev]); if (sessao) enviarRotina(sessao.email, pet.nome, e).catch(() => undefined); }} />}
+        {screen === 'vet' && <Vet alertaAtivo={alerta} pet={pet} historico={historico} diary={diary} onLimparAlerta={() => { setAlerta(false); showToast('Alerta marcado como resolvido. A IA continua monitorando.'); }} />}
         {screen === 'historico' && <History historico={historico} onLimpar={() => { setHistorico([]); showToast('Histórico limpo.'); }} />}
         {screen === 'gestao' && sessao.tipo === 'admin' && <Gestao />}
         <div className="mt-6 neon-panel paw-bg text-white rounded-[24px] p-4 text-center">
-          <p className="font-display font-bold"><Wordmark compact /> <span className="text-cyan-200 text-sm">• versão 5 realista</span></p>
+          <p className="font-display font-bold"><Wordmark compact /> <span className="text-cyan-200 text-sm">• versão 5.1 limpa</span></p>
           <p className="text-xs text-white/70 font-semibold mt-1 leading-relaxed">{online ? 'Online — Supabase conectado: contas, códigos, pets, histórico e rotina sincronizam entre notebook e celulares.' : 'Modo local: sem Supabase configurado, contas, códigos e dados ficam salvos neste aparelho (localStorage).'} A análise do latido é aproximada, feita no aparelho, e não é diagnóstico. Se o pet piorar, procure um veterinário de verdade.</p>
         </div>
       </main>

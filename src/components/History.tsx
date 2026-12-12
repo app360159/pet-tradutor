@@ -45,7 +45,7 @@ export default function History({ historico, onLimpar }: Props) {
             </div>
           );
         })}
-        {lista.length === 0 && <p className="bg-white rounded-2xl p-5 text-center text-sm font-bold text-slate-500">Nada encontrado para essa busca ou filtro.</p>}
+        {lista.length === 0 && <div className="bg-white rounded-2xl p-6 text-center shadow-md border border-blue-100"><p className="text-4xl">🐾</p><p className="font-black mt-2">{historico.length === 0 ? 'Nenhuma tradução ainda' : 'Nada encontrado'}</p><p className="text-xs text-slate-500 font-semibold mt-1">{historico.length === 0 ? 'Faça a primeira tradução no Tradutor e ela aparece aqui.' : 'Tente outra busca ou filtro.'}</p></div>}
       </div>
       {historico.length > 0 && <button onClick={onLimpar} className="w-full border-2 border-red-200 text-red-600 font-black text-sm py-3 rounded-2xl flex items-center justify-center gap-2"><Trash2 size={16} /> Limpar histórico</button>}
     </div>

@@ -1,4 +1,4 @@
-import { Search, Mic, Heart, CalendarDays, Stethoscope, History, Siren, Sparkles, TrendingUp, Sun, Moon, UtensilsCrossed, ChevronRight } from 'lucide-react';
+import { Search, Mic, Heart, CalendarDays, Stethoscope, History, Siren, Sparkles, TrendingUp, ChevronRight } from 'lucide-react';
 import { Pet, Translation, Screen } from '../data';
 import Pet3D from './Pet3D';
 import { BrandHero, FeatureCards, NeonWave } from './Brand';
@@ -28,15 +28,15 @@ export default function Home({ pets, selectedPet, onSelectPet, historico, alerta
         <div className="relative z-10 mt-4 flex items-center gap-4 rounded-[24px] border border-cyan-400/50 bg-blue-950/55 p-3">
           <Pet3D especie={selectedPet.especie} className="w-24 shrink-0 rounded-[20px] border-2 border-lime-400 shadow-[0_0_22px_rgba(132,255,0,.35)] overflow-hidden bg-white/10 aspect-[2/3]" />
           <div>
-            <p className="font-display font-bold text-lg leading-tight">{selectedPet.nome} em 3D</p>
-            <p className="text-xs font-semibold text-cyan-100/85 leading-relaxed mt-1">O {selectedPet.especie === 'Gato' ? 'gato' : 'cachorro'} de óculos aparece aqui e no Tradutor. Troque de pet para ver o outro.</p>
+            <p className="font-display font-bold text-lg leading-tight">{selectedPet.id === 'sem-pet' ? 'Cachorro em 3D' : `${selectedPet.nome} em 3D`}</p>
+            <p className="text-xs font-semibold text-cyan-100/85 leading-relaxed mt-1">{selectedPet.id === 'sem-pet' ? 'Cadastre seu pet em Meu Pet. Se for gato, o gato 3D aparece aqui e no Tradutor.' : `O ${selectedPet.especie === 'Gato' ? 'gato' : 'cachorro'} de óculos aparece aqui e no Tradutor.`}</p>
             <span className="inline-flex items-center gap-1 mt-2 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] font-black tracking-wide"><Sparkles size={12} /> IA QUE ENTENDE SEU PET</span>
           </div>
         </div>
         <div className="relative z-10 flex gap-2 mt-4">
           <div className="bg-white/15 backdrop-blur rounded-2xl px-3 py-2 flex-1 text-center"><p className="font-display font-bold text-lg leading-none">{historico.length}</p><p className="text-[10px] font-bold opacity-80">traduções</p></div>
-          <div className="bg-white/15 backdrop-blur rounded-2xl px-3 py-2 flex-1 text-center"><p className="font-display font-bold text-lg leading-none">3 pets</p><p className="text-[10px] font-bold opacity-80">na família</p></div>
-          <div className="bg-white/15 backdrop-blur rounded-2xl px-3 py-2 flex-1 text-center"><p className="font-display font-bold text-lg leading-none">92%</p><p className="text-[10px] font-bold opacity-80">acerto médio</p></div>
+          <div className="bg-white/15 backdrop-blur rounded-2xl px-3 py-2 flex-1 text-center"><p className="font-display font-bold text-lg leading-none">{pets.length} {pets.length === 1 ? 'pet' : 'pets'}</p><p className="text-[10px] font-bold opacity-80">na família</p></div>
+          <div className="bg-white/15 backdrop-blur rounded-2xl px-3 py-2 flex-1 text-center"><p className="font-display font-bold text-lg leading-none">{historico.length ? `${Math.round(historico.reduce((a, h) => a + h.confianca, 0) / historico.length)}%` : '—'}</p><p className="text-[10px] font-bold opacity-80">acerto médio</p></div>
         </div>
         <NeonWave className="absolute -bottom-3 left-0 w-full h-16 opacity-80 pointer-events-none" />
       </div>
@@ -51,7 +51,7 @@ export default function Home({ pets, selectedPet, onSelectPet, historico, alerta
       {alertaAtivo && (
         <button onClick={() => onGo('vet')} className="w-full bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-[24px] p-4 shadow-xl flex items-center gap-3 text-left animate-pop">
           <span className="bg-white/20 p-2.5 rounded-2xl"><Siren size={22} /></span>
-          <span className="flex-1"><span className="font-display font-bold block">Alerta de saúde da Luna!</span><span className="text-xs font-semibold text-white/85">Miado agudo + sem apetite + dormindo demais há 2 dias. Toque para ver o veterinário.</span></span>
+          <span className="flex-1"><span className="font-display font-bold block">Alerta de saúde ativo!</span><span className="text-xs font-semibold text-white/85">Um padrão de atenção foi detectado. Toque para ver o veterinário.</span></span>
           <ChevronRight size={20} />
         </button>
       )}
@@ -61,7 +61,7 @@ export default function Home({ pets, selectedPet, onSelectPet, historico, alerta
         <div className="bg-white rounded-[28px] p-5 shadow-lg border border-blue-100">
           <div className="flex items-center justify-between"><h2 className="font-display font-bold text-lg flex items-center gap-2">✨ Tradução do dia</h2><span className="text-[11px] font-black bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">{doDia.data} • {doDia.hora}</span></div>
           <div className="flex items-center gap-3 mt-3">
-            <span className="text-5xl">{doDia.petNome === 'Luna' ? '🐱' : '🐶'}</span>
+            <span className="text-5xl">'🐾'</span>
             <div><p className="font-black">{doDia.petNome} disse:</p><p className="font-display text-2xl font-bold text-blue-800 leading-tight">“Provavelmente {doDia.necessidade.toLowerCase()}”</p><p className="text-xs text-slate-500 font-bold">{doDia.somLabel} • {doDia.posturaLabel} • {doDia.confianca}% de confiança</p></div>
           </div>
           <button onClick={() => onGo('historico')} className="mt-3 w-full bg-blue-50 text-blue-800 font-black text-sm py-2.5 rounded-2xl">Ver todas as traduções</button>
@@ -81,7 +81,15 @@ export default function Home({ pets, selectedPet, onSelectPet, historico, alerta
             </button>
           ))}
         </div>
-        {filtrados.length === 0 && <p className="text-sm text-slate-500 bg-white rounded-2xl p-4 text-center font-semibold">Nenhum pet encontrado para “{busca}”.</p>}
+        {pets.length === 0 && (
+          <div className="bg-white rounded-[24px] p-5 text-center shadow-md border border-blue-100">
+            <p className="text-4xl">🐾</p>
+            <p className="font-black mt-2">Nenhum pet cadastrado ainda</p>
+            <p className="text-xs text-slate-500 font-semibold mt-1">Cadastre o seu primeiro pet para começar.</p>
+            <button onClick={() => onGo('pets')} className="mt-3 bg-lime-400 text-blue-950 font-black text-sm px-5 py-3 rounded-full">Adicionar meu primeiro pet</button>
+          </div>
+        )}
+        {pets.length > 0 && filtrados.length === 0 && <p className="text-sm text-slate-500 bg-white rounded-2xl p-4 text-center font-semibold">Nenhum pet encontrado para “{busca}”.</p>}
       </div>
 
       {/* ATALHOS */}
@@ -106,13 +114,18 @@ export default function Home({ pets, selectedPet, onSelectPet, historico, alerta
 
       {/* ROTINA HOJE */}
       <div className="bg-white rounded-[28px] p-5 shadow-lg border border-blue-100">
-        <h2 className="font-display font-bold text-lg">Rotina de hoje — {selectedPet.nome}</h2>
-        <div className="grid grid-cols-3 gap-2 mt-3 text-center">
-          <div className="bg-amber-50 rounded-2xl p-3"><UtensilsCrossed className="mx-auto text-lime-500" size={20} /><p className="font-black text-sm mt-1">Comeu tudo</p><p className="text-[11px] text-slate-500 font-bold">7h e 18h</p></div>
-          <div className="bg-indigo-50 rounded-2xl p-3"><Moon className="mx-auto text-indigo-500" size={20} /><p className="font-black text-sm mt-1">11h de sono</p><p className="text-[11px] text-slate-500 font-bold">dentro do normal</p></div>
-          <div className="bg-emerald-50 rounded-2xl p-3"><Sun className="mx-auto text-emerald-500" size={20} /><p className="font-black text-sm mt-1">Passeio feito</p><p className="text-[11px] text-slate-500 font-bold">40 min no parque</p></div>
-        </div>
-        <button onClick={() => onGo('rotina')} className="mt-3 w-full bg-blue-800 text-white font-black text-sm py-3 rounded-2xl">Registrar rotina de hoje</button>
+        <h2 className="font-display font-bold text-lg">Rotina de hoje{selectedPet.id !== 'sem-pet' ? ` — ${selectedPet.nome}` : ''}</h2>
+        {selectedPet.id === 'sem-pet' ? (
+          <>
+            <p className="text-sm text-slate-500 font-semibold mt-2">Depois de cadastrar seu pet, você registra aqui como foi o dia dele.</p>
+            <button onClick={() => onGo('pets')} className="mt-3 w-full bg-lime-400 text-blue-950 font-black text-sm py-3 rounded-2xl">Adicionar meu primeiro pet</button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-slate-500 font-semibold mt-2">Registre alimentação, sono, passeio e energia para a IA perceber mudanças na rotina.</p>
+            <button onClick={() => onGo('rotina')} className="mt-3 w-full bg-blue-800 text-white font-black text-sm py-3 rounded-2xl">Registrar rotina de hoje</button>
+          </>
+        )}
       </div>
     </div>
   );

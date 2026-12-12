@@ -1,109 +1,123 @@
-# Pet Tradutor v5 — realista: GitHub + Supabase + Cloudflare
+# Pet Tradutor v5.1 — LIMPO
 
-App completo em React + Vite + Tailwind, com o visual azul escuro neon verde da v4.
-Agora ele é realista: contas, códigos de convite, pets, histórico de traduções
-e rotina podem sincronizar pelo Supabase entre o notebook e os 2 celulares.
-Sem o Supabase configurado, ele continua funcionando em **Modo local**
-(dados salvos só neste aparelho), igual à v4 — é assim que você testa no Bolt.
+App em React + Vite + Tailwind, com o visual azul escuro e verde neon da v4.
+Nesta versão o app abre limpo, só com administrador e usuário.
 
-No Tradutor dá para **gravar o latido/miado de verdade** pelo microfone do
-celular (free, sem servidor pago): o app mede duração, volume e frequência
-aproximada no próprio aparelho, deixa ouvir a gravação de novo e cruza com a
-postura e a rotina. Também dá para tirar foto do animal para registrar a
-postura (fica só uma miniatura leve no aparelho). Os sons simulados e o Modo
-Simulação continuam para testar sem o pet por perto.
+## O que foi tirado e limpo na v5.1
 
-> Limite honesto: a análise do latido é **aproximada** e feita no aparelho.
-> Ela não é uma tradução perfeita nem um diagnóstico. Se o pet piorar,
-> procure um veterinário de verdade.
+- O texto que ficava embaixo dos botões Entrar e Cadastrar na tela inicial.
+- Todos os pets de exemplo que já vinham cadastrados.
+- Histórico de traduções de exemplo.
+- Rotina e diário de exemplo.
+- Alerta de veterinário que já abria ligado.
+- Contas de exemplo extras e códigos usados ou gerados de exemplo.
 
-## Passo a passo para o Mauro (GitHub → Supabase → Cloudflare)
+## O que sobrou
 
-### 1) GitHub
-1. Entre no GitHub e crie um repositório novo chamado **pet-tradutor**.
-2. Suba **todos os arquivos de dentro da pasta `project/`** deste zip
-   (não suba a pasta `node_modules` nem a pasta `dist` — elas nem estão no zip).
-
-### 2) Supabase
-3. Entre no Supabase e crie um projeto novo chamado **pet-tradutor**
-   (pode ser o plano free).
-4. No menu do projeto, abra **SQL Editor**, clique em **New query**,
-   cole **todo** o conteúdo do arquivo **`schema.sql`** deste projeto e clique em **Run**.
-   Isso cria as tabelas `profiles`, `invite_codes`, `pets`, `translations`
-   e `routine`, já com as permissões (GRANTs) e as contas demo.
-5. Vá em **Settings → API** (ou **Project Settings → API**) e copie:
-   - a **Project URL**
-   - a chave **anon public**
-
-### 3) Cloudflare
-6. Entre no Cloudflare, abra **Workers & Pages**, clique em **Create** e
-   conecte o repositório **pet-tradutor** do GitHub.
-   O nome do Worker já está certo no `wrangler.toml`: **pettradutor**.
-7. Nas configurações do projeto no Cloudflare (**Settings → Variables**),
-   coloque estas duas variáveis com o nome **exatamente assim**:
-   - `VITE_SUPABASE_URL` = a Project URL que você copiou
-   - `VITE_SUPABASE_ANON_KEY` = a chave anon public que você copiou
-
-   ⚠️ **Cuidado para não errar o nome:** é `VITE_SUPABASE_ANON_KEY` com
-   **EY no final**. Se escrever `VITE_SUPABASE_ANON_K` (faltando o EY),
-   o app fica em Modo local e não sincroniza — já aconteceu isso antes!
-8. Clique em **Deploy / Publicar** e espere o Cloudflare terminar.
-9. Abra o link publicado no notebook e nos 2 celulares. No topo do app tem
-   que aparecer o selo verde **“Online — Supabase conectado”**.
-   Se aparecer “Modo local”, confira o nome das variáveis do passo 7 e
-   publique de novo.
-
-### 4) Testar de verdade
-10. Entre com a conta demo do administrador (abaixo), abra **Gestão** e
-    clique em **Gerar novo código**. Copie o código.
-11. No outro celular, toque em **Cadastrar → Usuário**, preencha e cole o
-    código. O cadastro tem que funcionar no outro aparelho — é o código
-    gravado no Supabase.
-12. Faça uma tradução no notebook e confira se ela aparece no Histórico
-    do celular (mesma conta). Registre a rotina e confira também.
-13. No Tradutor, toque em **GRAVAR**, autorize o microfone, grave o latido
-    ou miado e toque em **PARAR**. Ouça a gravação e veja o resultado.
-
-## Contas demo e código demo
+Só duas contas:
 
 | Tipo | E-mail | Senha |
 | --- | --- | --- |
 | Administrador | admin@pettradutor.app | Admin123 |
 | Usuário | usuario@exemplo.app | Usuario123 |
 
-Código de convite demo: **PET-1234**
+E um único código livre para testar um cadastro novo: **PET-1234**.
 
-No Modo local (Bolt, sem Supabase) essas contas já vêm criadas no aparelho.
-No Supabase, elas são criadas pelo seed do `schema.sql` (passo 4 acima).
-Senha em texto simples é só para demonstração — não use senha real.
+Ele ficou de propósito: sem ele, para testar o cadastro de um usuário novo
+você teria que entrar como administrador e gerar um código antes.
+Depois de usado, ele fica marcado como usado, e o administrador gera
+códigos novos em **Gestão**.
 
-## Como rodar no Bolt (Modo local, para testar antes)
+O app abre vazio, sem pet: Início, Tradutor, Meu Pet, Postura,
+Rotina e Saúde, Veterinário e Histórico mostram o estado vazio.
+Em **Meu Pet**, toque em **Adicionar meu primeiro pet**, informe nome e
+espécie (cachorro ou gato), raça, idade e peso, e salve.
+Se o pet for gato, o gato 3D aparece na Início e no Tradutor;
+se for cachorro, ou se ainda não houver pet, aparece o cachorro 3D.
 
-1. Faça upload deste zip no Bolt (ou arraste a pasta `project/`).
+O Modo Simulação continua, mas só simula quando você aperta um botão.
+Ele não cria dados de exemplo ao abrir o app.
+
+## Limpar o Supabase que já existe
+
+Se o seu Supabase já tem dados de teste da v5, limpe assim:
+
+1. Abra o Supabase, vá em **SQL Editor** e clique em **New query**.
+2. Cole **todo** o conteúdo do arquivo **`limpar-banco.sql`** deste projeto.
+3. Clique em **Run**.
+
+Isso apaga traduções, rotina, pets e códigos de teste, apaga contas extras
+e deixa apenas o administrador, o usuário demo e o código PET-1234 livre.
+Aviso: os dados de teste apagados não voltam.
+
+Para um Supabase novo, rode o **`schema.sql`** do mesmo jeito.
+Ele cria as tabelas `profiles`, `invite_codes`, `pets`, `translations`
+e `routine`, com as permissões e só o administrador, o usuário demo
+e o código PET-1234 livre. Nenhum pet de exemplo é criado.
+
+## Subir no GitHub por cima do repositório que já existe
+
+1. Entre no GitHub no repositório **pet-tradutor**.
+2. Suba todos os arquivos de dentro da pasta `project/` deste zip,
+   por cima dos que já estão lá, e faça o commit na branch `main`.
+   Não suba `node_modules` nem `dist`.
+3. Esse commit na `main` dispara um build novo sozinho no Cloudflare.
+   Espere ele ficar **Ready** e só depois abra o app.
+
+Se preferir, o mesmo commit pode ser só a troca do nome no
+`wrangler.toml`, que nesta versão já está certo: `name = "pet-tradutor"`.
+
+## Cloudflare — configurações certas
+
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy`
+- **Root directory:** `/`
+- **Production branch:** `main`
+
+Variáveis em **Settings → Builds → Variables and secrets**,
+com o nome exatamente assim:
+
+- `VITE_SUPABASE_URL` = a Project URL do Supabase, terminando só em
+  `.supabase.co`, **sem** `/rest/v1/` no final
+- `VITE_SUPABASE_ANON_KEY` = a chave anon public, com **EY** no final do nome
+
+Salvar as variáveis sozinho não muda o app já publicado.
+Depois de salvar, dispare um build novo com um commit na `main`,
+espere ficar **Ready** e confira no app o selo verde
+**Online — Supabase conectado**.
+
+## Testar no Bolt
+
+1. Faça upload deste zip no Bolt, ou arraste a pasta `project/`.
 2. Rode `npm install` e depois `npm run dev`.
-3. Abra o preview no notebook e nos celulares. Vai aparecer “Modo local”,
-   porque no Bolt as variáveis do Supabase não estão configuradas.
-   Se quiser testar online no Bolt, coloque `VITE_SUPABASE_URL` e
-   `VITE_SUPABASE_ANON_KEY` nas variáveis de ambiente do projeto no Bolt
-   (veja o arquivo `.env.example`).
+3. Sem as variáveis do Supabase, o app abre em **Modo local**,
+   limpo, só com administrador e usuário.
+
+Num aparelho que já testou a v5, esta versão usa chaves novas de
+armazenamento, então os dados antigos de exemplo não voltam.
+Se ainda aparecer algo antigo, saia da conta e limpe os dados do site
+no navegador, depois abra o app de novo.
 
 ## Regras do app
 
-- Tela 1 só **Entrar** e **Cadastrar**; cadastro em telas separadas
-  (escolher Administrador ou Usuário, depois só o formulário daquele tipo).
+- Tela 1 só **Entrar** e **Cadastrar**.
+- Cadastro em telas separadas: escolher **Administrador** ou **Usuário**,
+  depois só o formulário daquele tipo, com botão Voltar.
 - Só pode existir **1 administrador**. Se já houver um, o cadastro de
-  administrador é bloqueado, também consultando o Supabase quando online.
-- Usuário novo precisa de **código de convite válido**, gerado pelo
-  administrador em **Gestão**. Quando online, o código vale em qualquer celular.
-- Cachorro 3D (940 KB) e gato 3D (780 KB) só na Início e no Tradutor,
-  com imagem 2D de reserva. O visualizador 3D vem por CDN e precisa de
-  internet; confira o enquadramento no Bolt/Cloudflare.
+  administrador é bloqueado.
+- Usuário novo precisa de um código válido, gerado pelo administrador
+  em **Gestão**. Quando online, o código vale em qualquer celular.
+- No Tradutor dá para gravar o latido ou miado de verdade pelo microfone,
+  free, com análise aproximada no próprio aparelho, e tirar foto do animal
+  para registrar a postura. Os sons simulados continuam para testar.
+- Cachorro 3D e gato 3D só na Início e no Tradutor, com imagem 2D de reserva.
 
 ## Limites honestos
 
 - **Free tem limite:** Supabase e Cloudflare free aguentam o teste e poucos
-  usuários (só quem tem código de convite). Se muita gente usar, passa do
-  limite free e começa a custar.
-- A análise do latido/miado é aproximada, feita no aparelho, sem IA paga.
-  Ela interpreta probabilidades — não é diagnóstico veterinário.
-- Sem o Supabase configurado, cada aparelho tem suas próprias contas e dados.
+  usuários com código. Se muita gente usar, passa do limite free.
+- A análise do latido e do miado é aproximada, feita no aparelho,
+  sem IA paga. Não é tradução perfeita nem diagnóstico veterinário.
+- Senhas em texto simples são só para demonstração. Não use senha real.
+- O visualizador 3D vem por CDN e precisa de internet.
+  Confira o enquadramento do cachorro e do gato no Bolt e no Cloudflare.

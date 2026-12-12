@@ -1,4 +1,4 @@
-// Pet Tradutor v3 — contas, códigos de convite e sessão (tudo em localStorage, sem banco de dados)
+// Pet Tradutor v5.1 LIMPO — só administrador e usuário demo no seed local.
 export interface Conta {
   id: string;
   nome: string;
@@ -23,9 +23,10 @@ export interface Sessao {
   tipo: 'admin' | 'usuario';
 }
 
-const K_CONTAS = 'pettradutor_contas';
-const K_CODIGOS = 'pettradutor_codigos';
-const K_SESSAO = 'pettradutor_sessao';
+// v5.1: chaves versionadas para dados antigos de exemplo não voltarem neste aparelho.
+const K_CONTAS = 'pettradutor_v51_contas';
+const K_CODIGOS = 'pettradutor_v51_codigos';
+const K_SESSAO = 'pettradutor_v51_sessao';
 
 export const CODIGO_DEMO = 'PET-1234';
 export const DEMO_ADMIN = { email: 'admin@pettradutor.app', senha: 'Admin123' };
@@ -61,7 +62,7 @@ export function seedAuth() {
       {
         id: 'demo-user', nome: 'Usuário Exemplo', email: DEMO_USUARIO.email,
         senha: DEMO_USUARIO.senha, telefone: '(37) 99999-0002', tipo: 'usuario',
-        petNome: 'Luna', criadoEm: hoje(),
+        criadoEm: hoje(),
       },
     ]);
   }

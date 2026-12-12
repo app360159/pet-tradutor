@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Moon, UtensilsCrossed, Footprints, Zap, Smile, Plus, TrendingDown, TrendingUp } from 'lucide-react';
 import { DiaryEntry, Pet, Translation } from '../data';
 
-interface Props { diary: DiaryEntry[]; pet: Pet; historico: Translation[]; onAdd: (e: DiaryEntry) => void; }
+interface Props { diary: DiaryEntry[]; pet: Pet; historico: Translation[]; onAdd: (e: DiaryEntry) => void; onGoPets?: () => void; }
 
-export default function Routine({ diary, pet, historico, onAdd }: Props) {
+export default function Routine({ diary, pet, historico, onAdd, onGoPets }: Props) {
   const [comeu, setComeu] = useState('Tudo');
   const [energia, setEnergia] = useState(7);
   const [obs, setObs] = useState('');
@@ -13,7 +13,7 @@ export default function Routine({ diary, pet, historico, onAdd }: Props) {
   const mediaSono = meus.length ? (meus.reduce((a, d) => a + d.dormiuHoras, 0) / meus.length).toFixed(1) : '—';
   const diasSemComer = meus.filter(d => d.comeu === 'Pouco' || d.comeu === 'Nada').length;
   const salvar = () => {
-    onAdd({ id: 'd' + Date.now(), data: '05/12/2026', petId: pet.id, comeu, dormiuHoras: 11, passeou: true, xixi: 3, coco: 2, energia, humor: energia >= 7 ? 'Animado' : energia >= 5 ? 'Calmo' : 'Apático', obs: obs || 'Registro feito no app.' });
+    onAdd({ id: 'd' + Date.now(), data: new Date().toLocaleDateString('pt-BR'), petId: pet.id, comeu, dormiuHoras: 11, passeou: true, xixi: 3, coco: 2, energia, humor: energia >= 7 ? 'Animado' : energia >= 5 ? 'Calmo' : 'Apático', obs: obs || 'Registro feito no app.' });
     setSalvo(true); setTimeout(() => setSalvo(false), 2500);
   };
   return (
@@ -22,6 +22,15 @@ export default function Routine({ diary, pet, historico, onAdd }: Props) {
         <h2 className="font-display text-3xl font-bold leading-tight">Rotina e Saúde 📋</h2>
         <p className="text-white/85 text-sm mt-1">A rotina é a base da tradução. Quando ela muda, a IA percebe.</p>
       </div>
+
+      {pet.id === 'sem-pet' && (
+        <div className="bg-white rounded-[24px] p-5 text-center shadow-md border border-blue-100">
+          <p className="text-4xl">🐾</p>
+          <p className="font-black mt-2">Nenhum pet cadastrado ainda</p>
+          <p className="text-xs text-slate-500 font-semibold mt-1">Cadastre seu pet para registrar a rotina dele.</p>
+          <button onClick={onGoPets} className="mt-3 bg-lime-400 text-blue-950 font-black text-sm px-5 py-3 rounded-full">Adicionar meu primeiro pet</button>
+        </div>
+      )}
 
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="bg-white rounded-[22px] p-3.5 shadow-md border border-blue-100"><Moon className="mx-auto text-indigo-500" size={20} /><p className="font-display font-bold text-xl mt-1">{mediaSono}h</p><p className="text-[10px] font-black text-slate-500 uppercase">sono médio</p></div>
@@ -33,11 +42,8 @@ export default function Routine({ diary, pet, historico, onAdd }: Props) {
       <div className="bg-white rounded-[28px] p-5 shadow-lg border border-blue-100">
         <h3 className="font-display font-bold">Padrões detectados pela IA</h3>
         <div className="space-y-2 mt-3">
-          {pet.id === 'luna' ? (
-            <>
-              <div className="flex gap-3 bg-red-50 border border-red-100 rounded-2xl p-3"><TrendingDown className="text-red-500 shrink-0" size={18} /><p className="text-sm font-bold leading-snug">Apetite caindo há 2 dias + sono subindo (14h → 15h). <span className="text-red-600">Padrão de alerta.</span></p></div>
-              <div className="flex gap-3 bg-amber-50 border border-amber-100 rounded-2xl p-3"><Moon className="text-lime-500 shrink-0" size={18} /><p className="text-sm font-bold leading-snug">Miado agudo apareceu 2 vezes em 3 dias — fora do padrão normal dela.</p></div>
-            </>
+          {meus.length === 0 ? (
+            <p className="text-sm font-bold text-slate-500 bg-slate-50 rounded-2xl p-3">Nenhum registro ainda. Registre o primeiro dia para a IA começar a perceber padrões.</p>
           ) : (
             <>
               <div className="flex gap-3 bg-emerald-50 border border-emerald-100 rounded-2xl p-3"><TrendingUp className="text-emerald-600 shrink-0" size={18} /><p className="text-sm font-bold leading-snug">Rotina estável nos últimos dias. Apetite, sono e energia dentro do normal.</p></div>
@@ -93,10 +99,10 @@ export default function Routine({ diary, pet, historico, onAdd }: Props) {
       <div className="bg-white rounded-[28px] p-5 shadow-lg border border-blue-100">
         <h3 className="font-display font-bold flex items-center gap-2"><Smile size={18} /> Últimas traduções — {pet.nome}</h3>
         <div className="space-y-2 mt-3">
-          {historico.filter(h => h.petId === pet.id).slice(0, 3).map(h => (
+          {historico.filter(h => h.petId === pet.id || h.petNome === pet.nome).slice(0, 3).map(h => (
             <div key={h.id} className="flex justify-between bg-blue-50 rounded-2xl px-3.5 py-3"><span className="font-bold text-sm">{h.data} • {h.somLabel}</span><span className="font-black text-sm text-blue-800">{h.necessidade} ({h.confianca}%)</span></div>
           ))}
-          {historico.filter(h => h.petId === pet.id).length === 0 && <p className="text-sm text-slate-500">Nenhuma tradução ainda.</p>}
+          {historico.filter(h => h.petId === pet.id || h.petNome === pet.nome).length === 0 && <p className="text-sm text-slate-500">Nenhuma tradução ainda.</p>}
         </div>
       </div>
     </div>

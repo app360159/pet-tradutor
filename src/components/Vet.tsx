@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Siren, Video, CalendarCheck, Phone, Star, MapPin, FileText, CheckCircle2, Clock } from 'lucide-react';
-import { VETS, Translation, DiaryEntry } from '../data';
+import { VETS, Translation, DiaryEntry, Pet } from '../data';
 
-interface Props { alertaAtivo: boolean; historico: Translation[]; diary: DiaryEntry[]; onLimparAlerta: () => void; }
+interface Props { alertaAtivo: boolean; pet: Pet; historico: Translation[]; diary: DiaryEntry[]; onLimparAlerta: () => void; }
 
-export default function Vet({ alertaAtivo, historico, diary, onLimparAlerta }: Props) {
+export default function Vet({ alertaAtivo, pet, historico, diary, onLimparAlerta }: Props) {
   const [agendado, setAgendado] = useState<string | null>(null);
   const [tele, setTele] = useState(false);
   return (
@@ -16,8 +16,8 @@ export default function Vet({ alertaAtivo, historico, diary, onLimparAlerta }: P
 
       {alertaAtivo ? (
         <div className="bg-gradient-to-br from-red-500 to-rose-600 rounded-[28px] p-5 text-white shadow-2xl animate-pop">
-          <div className="flex items-center gap-3"><span className="bg-white/20 p-2.5 rounded-2xl animate-pulse"><Siren size={24} /></span><div><p className="font-display font-bold text-xl leading-none">Alerta de saúde ativo</p><p className="text-xs font-bold text-white/85 mt-1">Detectado pela IA • Luna</p></div></div>
-          <div className="bg-white/15 backdrop-blur rounded-2xl p-3.5 mt-4 text-sm leading-relaxed font-semibold">Miado agudo + sem apetite + dormindo demais há 2 dias. A combinação de som, postura e rotina mudou ao mesmo tempo — por isso o alerta foi disparado.</div>
+          <div className="flex items-center gap-3"><span className="bg-white/20 p-2.5 rounded-2xl animate-pulse"><Siren size={24} /></span><div><p className="font-display font-bold text-xl leading-none">Alerta de saúde ativo</p><p className="text-xs font-bold text-white/85 mt-1">Detectado pela IA{pet.id !== 'sem-pet' ? ` • ${pet.nome}` : ''}</p></div></div>
+          <div className="bg-white/15 backdrop-blur rounded-2xl p-3.5 mt-4 text-sm leading-relaxed font-semibold">A combinação de som, postura e rotina mudou ao mesmo tempo — por isso o alerta foi disparado. Observe o pet e, se piorar, procure atendimento.</div>
           <div className="grid grid-cols-2 gap-2 mt-4">
             <button onClick={() => setTele(true)} className="bg-lime-400 text-blue-950 font-black py-3 rounded-2xl flex items-center justify-center gap-1.5 text-sm"><Video size={16} /> Teleconsulta agora</button>
             <a href="tel:08001234567" className="bg-slate-900 text-white font-black py-3 rounded-2xl flex items-center justify-center gap-1.5 text-sm"><Phone size={16} /> Emergência 24h</a>
@@ -61,13 +61,21 @@ export default function Vet({ alertaAtivo, historico, diary, onLimparAlerta }: P
         <h3 className="font-display font-bold flex items-center gap-2"><FileText size={18} /> Histórico para mostrar ao vet</h3>
         <p className="text-xs text-slate-500 font-semibold mt-1">Leve este resumo pronto para a consulta. Ele junta traduções + diário.</p>
         <div className="bg-slate-50 rounded-2xl p-4 mt-3 text-sm leading-relaxed font-semibold text-slate-700">
-          <p><b>Pet:</b> Luna — Gata SRD, 2 anos, 4,2 kg</p>
-          <p className="mt-1"><b>Últimas traduções:</b></p>
-          <ul className="list-disc ml-5 mt-1 space-y-0.5">
-            {historico.slice(0, 3).map(h => <li key={h.id}>{h.data} {h.hora} — {h.somLabel} → {h.necessidade} ({h.confianca}%)</li>)}
-          </ul>
-          <p className="mt-2"><b>Rotina recente:</b> {diary.filter(d => d.petId === 'luna').slice(0, 2).map(d => `${d.data}: comeu ${d.comeu.toLowerCase()}, dormiu ${d.dormiuHoras}h, energia ${d.energia}/10`).join(' • ')}</p>
-          <p className="mt-2"><b>Vacinas em dia:</b> Antirrábica, V4 felina e FeLV.</p>
+          {pet.id === 'sem-pet' && historico.length === 0 && diary.length === 0 ? (
+            <p>Nenhum dado ainda. Cadastre seu pet e faça a primeira tradução para montar este resumo.</p>
+          ) : (
+            <>
+              <p><b>Pet:</b> {pet.id === 'sem-pet' ? 'ainda não cadastrado' : `${pet.nome} — ${pet.raca}, ${pet.idade}, ${pet.peso}`}</p>
+              <p className="mt-1"><b>Últimas traduções:</b></p>
+              {historico.length ? (
+                <ul className="list-disc ml-5 mt-1 space-y-0.5">
+                  {historico.slice(0, 3).map(h => <li key={h.id}>{h.data} {h.hora} — {h.somLabel} → {h.necessidade} ({h.confianca}%)</li>)}
+                </ul>
+              ) : <p className="mt-1">Nenhuma tradução registrada ainda.</p>}
+              <p className="mt-2"><b>Rotina recente:</b> {diary.length ? diary.slice(0, 2).map(d => `${d.data}: comeu ${d.comeu.toLowerCase()}, dormiu ${d.dormiuHoras}h, energia ${d.energia}/10`).join(' • ') : 'nenhum registro ainda.'}</p>
+              {pet.vacinas.length > 0 && <p className="mt-2"><b>Vacinas:</b> {pet.vacinas.map(v => v.nome).join(', ')}.</p>}
+            </>
+          )}
         </div>
         <button onClick={() => alert('Resumo copiado (simulação)! Cole no WhatsApp do veterinário.')} className="w-full mt-3 bg-gradient-to-r from-blue-600 to-blue-800 text-white font-black py-3 rounded-2xl">Copiar resumo para o vet</button>
       </div>

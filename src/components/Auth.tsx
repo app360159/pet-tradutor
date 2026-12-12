@@ -42,7 +42,6 @@ export function AuthWelcome({ onEntrar, onCadastrar }: { onEntrar: () => void; o
       <div className="bg-white rounded-[28px] p-6 shadow-xl border border-blue-100 space-y-3 animate-slide-up">
         <button onClick={onEntrar} className="w-full bg-blue-700 text-white font-display font-bold text-lg py-4 rounded-[22px] shadow-lg flex items-center justify-center gap-2 hover:scale-[1.01] transition-transform"><LogIn size={22} /> Entrar</button>
         <button onClick={onCadastrar} className="w-full bg-lime-400 text-blue-900 font-display font-bold text-lg py-4 rounded-[22px] shadow-lg flex items-center justify-center gap-2 hover:scale-[1.01] transition-transform"><UserPlus size={22} /> Cadastrar</button>
-        <p className="text-xs text-slate-500 font-semibold text-center leading-relaxed pt-1">Entre com sua conta ou crie uma nova.<br />O cadastro de usuário precisa de um código de convite do administrador.</p>
       </div>
     </Shell>
   );
@@ -116,7 +115,7 @@ export function AuthChooseRole({ onVoltar, onEscolher }: { onVoltar: () => void;
         </button>
         <button onClick={() => onEscolher('usuario')} className="w-full bg-lime-400 text-blue-900 rounded-[22px] p-5 shadow-lg text-left flex items-center gap-4 hover:scale-[1.01] transition-transform">
           <span className="bg-white/40 p-3 rounded-2xl"><User size={26} /></span>
-          <span><span className="font-display font-bold text-lg block">Usuário</span><span className="text-xs font-semibold">Dono de pet. Precisa do código de convite do administrador.</span></span>
+          <span><span className="font-display font-bold text-lg block">Usuário</span><span className="text-xs font-semibold">Dono de pet.</span></span>
         </button>
         {adminExiste && <p className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold rounded-2xl p-3 text-center">Já existe um administrador cadastrado. O cadastro de administrador está fechado.</p>}
       </div>
@@ -173,7 +172,7 @@ export function AuthRegister({ papel, onVoltar, onCadastrado }: { papel: 'admin'
         <div><label className={labelCls}>Telefone / WhatsApp</label><input className={inputCls} type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(37) 99999-9999" /></div>
         {papel === 'usuario' && (
           <>
-            <div><label className={labelCls}>Nome do pet</label><input className={inputCls} value={petNome} onChange={(e) => setPetNome(e.target.value)} placeholder="Ex.: Thor, Luna..." /></div>
+            <div><label className={labelCls}>Nome do pet</label><input className={inputCls} value={petNome} onChange={(e) => setPetNome(e.target.value)} placeholder="Nome do seu pet" /></div>
             <div>
               <label className={labelCls}>Código de convite (obrigatório)</label>
               <div className="relative">
