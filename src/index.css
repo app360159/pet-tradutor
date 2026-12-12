@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { background: #00053d; }
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: #f0f9ff;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(0,120,255,.55), transparent 34rem),
+    radial-gradient(circle at 5% 42%, rgba(0,70,220,.42), transparent 30rem),
+    linear-gradient(160deg, #00053d 0%, #00106e 48%, #001a9e 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%230078ff' fill-opacity='0.34'%3E%3Cellipse cx='38' cy='52' rx='13' ry='10'/%3E%3Ccircle cx='19' cy='38' r='6'/%3E%3Ccircle cx='34' cy='30' r='6'/%3E%3Ccircle cx='49' cy='30' r='6'/%3E%3Ccircle cx='60' cy='40' r='6'/%3E%3Cellipse cx='112' cy='122' rx='11' ry='9'/%3E%3Ccircle cx='96' cy='110' r='5'/%3E%3Ccircle cx='108' cy='103' r='5'/%3E%3Ccircle cx='121' cy='103' r='5'/%3E%3Ccircle cx='130' cy='112' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+#root { position: relative; z-index: 1; }
+.font-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
+
+/* v4 — modelo da tela inicial do Mauro aplicado ao app inteiro */
+.hero-blue {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(0,174,255,.62), transparent 19rem),
+    radial-gradient(circle at 0% 100%, rgba(35,255,120,.22), transparent 17rem),
+    linear-gradient(145deg, #00053d 0%, #00106e 52%, #0026c8 100%);
+  border: 1px solid rgba(34,211,238,.55);
+  box-shadow: 0 0 34px rgba(0,140,255,.34), inset 0 0 42px rgba(0,80,255,.24);
+}
+.paw-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' viewBox='0 0 132 132'%3E%3Cg fill='%230078ff' fill-opacity='0.42'%3E%3Cellipse cx='36' cy='50' rx='12' ry='9'/%3E%3Ccircle cx='18' cy='36' r='5.5'/%3E%3Ccircle cx='32' cy='28' r='5.5'/%3E%3Ccircle cx='46' cy='28' r='5.5'/%3E%3Ccircle cx='57' cy='38' r='5.5'/%3E%3Cellipse cx='104' cy='112' rx='10' ry='8'/%3E%3Ccircle cx='89' cy='100' r='5'/%3E%3Ccircle cx='101' cy='94' r='5'/%3E%3Ccircle cx='113' cy='94' r='5'/%3E%3Ccircle cx='122' cy='102' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+.neon-panel {
+  background: linear-gradient(145deg, rgba(0,16,110,.92), rgba(0,35,150,.78));
+  border: 1px solid rgba(34,211,238,.58);
+  box-shadow: 0 0 26px rgba(0,150,255,.28), inset 0 0 30px rgba(0,90,255,.18);
+}
+.neon-feature { backdrop-filter: blur(6px); }
+
+/* Converte os cartões claros da v3 para cartões azul-escuros com borda neon */
+.bg-white {
+  background: linear-gradient(145deg, rgba(0,20,120,.90), rgba(0,38,160,.76)) !important;
+  color: #f0f9ff !important;
+  border-color: rgba(34,211,238,.52) !important;
+  box-shadow: 0 10px 30px rgba(0,0,40,.32), 0 0 20px rgba(0,150,255,.18) !important;
+}
+.bg-white\/90, .bg-white\/95 {
+  background: rgba(0,8,72,.94) !important; color: #fff !important;
+  border-color: rgba(34,211,238,.48) !important;
+  box-shadow: 0 0 24px rgba(0,140,255,.28) !important;
+}
+.bg-\[\#eaf2ff\] { background: transparent !important; }
+.bg-blue-50, .bg-blue-100, .bg-slate-50, .bg-slate-100,
+.bg-amber-50, .bg-indigo-50, .bg-emerald-50, .bg-rose-50, .bg-red-50,
+.bg-amber-100, .bg-emerald-100 {
+  background: rgba(0,70,190,.34) !important; color: #e0f2fe !important;
+  border-color: rgba(34,211,238,.42) !important;
+}
+.bg-slate-900, .bg-slate-900\/95 {
+  background: linear-gradient(145deg, rgba(0,10,78,.97), rgba(0,28,130,.94)) !important;
+  border-color: rgba(163,230,53,.55) !important;
+  box-shadow: 0 0 26px rgba(0,180,255,.30) !important;
+}
+.border-blue-100, .border-slate-100, .border-amber-100, .border-amber-200 { border-color: rgba(34,211,238,.45) !important; }
+.text-slate-900, .text-slate-800 { color: #ffffff !important; }
+.text-slate-700, .text-slate-600 { color: #dbeafe !important; }
+.text-slate-500, .text-slate-400, .text-slate-300 { color: #a5d8ff !important; }
+.text-blue-900 { color: #00124d !important; }
+.text-blue-800, .text-blue-700, .text-blue-600 { color: #67e8f9 !important; }
+.text-amber-800, .text-amber-700, .text-amber-500, .text-amber-400 { color: #a3e635 !important; }
+.text-emerald-700 { color: #86efac !important; }
+.text-red-700 { color: #fda4af !important; }
+.bg-blue-700, .bg-blue-800 {
+  background: linear-gradient(100deg, #0077ff 0%, #00b7ff 52%, #22c55e 130%) !important;
+  color: #fff !important; box-shadow: 0 0 20px rgba(0,180,255,.42) !important;
+}
+.bg-lime-400, .bg-yellow-400 {
+  background: linear-gradient(100deg, #65a30d 0%, #84ff00 48%, #00e5ff 125%) !important;
+  color: #00124d !important; box-shadow: 0 0 24px rgba(132,255,0,.48) !important;
+}
+input, select, textarea { color: #fff !important; caret-color: #a3e635; }
+input::placeholder, textarea::placeholder { color: rgba(186,230,253,.68) !important; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(163,230,53,.35), 0 0 20px rgba(0,207,255,.35) !important; }
+option { background: #00106e; color: #fff; }
+
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes wavebar { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(132,255,0,0.45); } 70% { box-shadow: 0 0 0 18px rgba(132,255,0,0); } 100% { box-shadow: 0 0 0 0 rgba(132,255,0,0); } }
+@keyframes wiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes bark { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.animate-floaty { animation: floaty 3.5s ease-in-out infinite; }
+.animate-pop { animation: popIn 0.35s ease both; }
+.animate-slide-up { animation: slideUp 0.4s ease both; }
+.animate-pulse-ring { animation: pulseRing 1.6s ease-out infinite; }
+.animate-wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+.animate-bark { animation: bark 0.5s ease-in-out infinite; }
+.wave-bar { animation: wavebar 0.7s ease-in-out infinite; transform-origin: center; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
