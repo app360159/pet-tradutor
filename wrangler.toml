@@ -1,4 +1,4 @@
-name = "pettradutor"
+name = "pet-tradutor"
 compatibility_date = "2026-12-11"
 compatibility_flags = ["nodejs_compat"]
 
