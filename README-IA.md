@@ -17,7 +17,9 @@ de sempre, no aparelho. Nada quebra e nenhuma tela mudou.
 1. No navegador, entre em **Google AI Studio**: https://aistudio.google.com
 2. Entre com a sua conta do Google.
 3. Clique em **Get API Key** (ou "Criar chave de API").
-4. Clique em **Create API key** e copie a chave (começa com `AIza...`).
+4. Clique em **Create API key** e copie a chave (as chaves novas começam
+   com `AQ.` e têm uns 53 caracteres — é o formato novo do Google, está
+   certo assim; as antigas começavam com `AIza`).
 5. No arquivo `.env` do projeto, cole na linha:
    `VITE_GEMINI_API_KEY=AIza...`
    (Se ainda não tem `.env`, copie o `.env.example` para `.env` primeiro.)
