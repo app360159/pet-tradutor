@@ -16,6 +16,7 @@ import SimBar from './components/SimBar';
 import { PetLogo, Wordmark } from './components/Brand';
 import { supabaseConfigurado, verificarSupabase } from './lib/supabase';
 import { sincronizarPets, buscarPets, enviarTraducao, buscarTraducoes, enviarRotina, buscarRotina } from './lib/sync';
+import { analisarComIA, iaConfigurada } from './lib/ia';
 
 function load<T>(key: string, fallback: T): T {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
@@ -78,11 +79,39 @@ export default function App() {
 
   const showToast = (msg: string) => { setToast(msg); window.setTimeout(() => setToast(''), 3200); };
 
-  const rodarAnalise = (som: string, postura: string, f: SimFlags, metricas?: { duracaoSeg: number; volume: number; freqHz: number }) => {
+  const rodarAnalise = (som: string, postura: string, f: SimFlags, metricas?: { duracaoSeg: number; volume: number; freqHz: number }, audioBlob?: Blob) => {
     setAnalyzing(true); setResultado(null);
-    timer.current = window.setTimeout(() => {
+    // IA externa primeiro, só quando há gravação real e chave configurada.
+    // Sem chave, sem internet ou se a IA falhar, cai na análise do aparelho.
+    const tentarIA = async (): Promise<Analise | null> => {
+      if (!audioBlob || !iaConfigurada) return null;
       const base = analisar(som, postura, f, pet.nome, pet.especie);
-      const r = metricas && metricas.freqHz > 0 ? { ...base, freq: `${metricas.freqHz} Hz`, duracao: `${metricas.duracaoSeg}s`, explicacao: `${base.explicacao} Gravação real medida no aparelho: ${metricas.duracaoSeg}s, volume ${metricas.volume}%, frequência aproximada de ${metricas.freqHz} Hz.` } : base;
+      const ia = await analisarComIA(audioBlob, {
+        especie: pet.especie, petNome: pet.nome,
+        posturaLabel: POSTURES.find(p => p.id === postura)?.label || postura,
+        naoComeu: f.naoComeu, dormiuDemais: f.dormiuDemais, naoPasseou: f.naoPasseou, diasDoente: f.diasDoente,
+        duracaoSeg: metricas?.duracaoSeg || 0, volume: metricas?.volume || 0, freqHz: metricas?.freqHz || 0,
+      });
+      if (!ia || !ia.probabilidades.length) return null;
+      const top = ia.probabilidades[0];
+      return {
+        ...base,
+        necessidade: top.necessidade, confianca: top.pct,
+        explicacao: `${ia.explicacao}${metricas && metricas.freqHz > 0 ? ` Gravação real medida no aparelho: ${metricas.duracaoSeg}s, volume ${metricas.volume}%, frequência aproximada de ${metricas.freqHz} Hz.` : ''}`,
+        acao: ia.acao,
+        urgencia: base.urgencia === 'alta' ? 'alta' : ia.urgencia,
+        probabilidades: ia.probabilidades, fonte: 'ia',
+      };
+    };
+    timer.current = window.setTimeout(async () => {
+      const comIA = await tentarIA();
+      const base = analisar(som, postura, f, pet.nome, pet.especie);
+      const r0 = comIA || base;
+      const r = metricas && metricas.freqHz > 0 && !comIA
+        ? { ...r0, freq: `${metricas.freqHz} Hz`, duracao: `${metricas.duracaoSeg}s`, explicacao: `${r0.explicacao} Gravação real medida no aparelho: ${metricas.duracaoSeg}s, volume ${metricas.volume}%, frequência aproximada de ${metricas.freqHz} Hz.` }
+        : metricas && metricas.freqHz > 0
+          ? { ...r0, freq: `${metricas.freqHz} Hz`, duracao: `${metricas.duracaoSeg}s` }
+          : r0;
       setResultado(r); setAnalyzing(false); setGravando(false);
       const somLabel = SOUNDS.find(s => s.id === som)?.label || som;
       const posturaLabel = POSTURES.find(p => p.id === postura)?.label || postura;
@@ -197,7 +226,7 @@ export default function App() {
 
       <main className="max-w-3xl mx-auto px-3 pt-4">
         {screen === 'inicio' && <Home pets={pets} selectedPet={pet} onSelectPet={setPetId} historico={historico} alertaAtivo={alerta} busca={busca} setBusca={setBusca} onGo={setScreen} onTraduzir={() => setScreen('tradutor')} />}
-        {screen === 'tradutor' && <Translator pet={pet} somSel={somSel} setSomSel={setSomSel} posturaSel={posturaSel} setPosturaSel={setPosturaSel} analyzing={analyzing} resultado={resultado} gravando={gravando} onGravar={onGravar} onAnalisar={() => rodarAnalise(somSel, posturaSel, flags)} onIrVet={() => setScreen('vet')} onAnalisarReal={(somId, m) => { setSomSel(somId); rodarAnalise(somId, posturaSel, flags, m); }} />}
+        {screen === 'tradutor' && <Translator pet={pet} somSel={somSel} setSomSel={setSomSel} posturaSel={posturaSel} setPosturaSel={setPosturaSel} analyzing={analyzing} resultado={resultado} gravando={gravando} onGravar={onGravar} onAnalisar={() => rodarAnalise(somSel, posturaSel, flags)} onIrVet={() => setScreen('vet')} onAnalisarReal={(somId, m, blob) => { setSomSel(somId); rodarAnalise(somId, posturaSel, flags, m, blob); }} />}
         {screen === 'pets' && <Pets pets={pets} selectedPet={pet} onSelect={setPetId} onTraduzir={() => setScreen('tradutor')} onAddPet={adicionarPet} />}
         {screen === 'postura' && <Posture onUsarNoTradutor={(id) => { setPosturaSel(id); setScreen('tradutor'); }} />}
         {screen === 'rotina' && <Routine diary={diary} pet={pet} historico={historico} onGoPets={() => setScreen('pets')} onAdd={(e) => { setDiary(prev => [e, ...prev]); if (sessao) enviarRotina(sessao.email, pet.nome, e).catch(() => undefined); }} />}
@@ -205,8 +234,8 @@ export default function App() {
         {screen === 'historico' && <History historico={historico} onLimpar={() => { setHistorico([]); showToast('Histórico limpo.'); }} />}
         {screen === 'gestao' && sessao.tipo === 'admin' && <Gestao />}
         <div className="mt-6 neon-panel paw-bg text-white rounded-[24px] p-4 text-center">
-          <p className="font-display font-bold"><Wordmark compact /> <span className="text-cyan-200 text-sm">• versão 5.1 limpa</span></p>
-          <p className="text-xs text-white/70 font-semibold mt-1 leading-relaxed">{online ? 'Online — Supabase conectado: contas, códigos, pets, histórico e rotina sincronizam entre notebook e celulares.' : 'Modo local: sem Supabase configurado, contas, códigos e dados ficam salvos neste aparelho (localStorage).'} A análise do latido é aproximada, feita no aparelho, e não é diagnóstico. Se o pet piorar, procure um veterinário de verdade.</p>
+          <p className="font-display font-bold"><Wordmark compact /> <span className="text-cyan-200 text-sm">• versão 6.0 — IA com probabilidades</span></p>
+          <p className="text-xs text-white/70 font-semibold mt-1 leading-relaxed">{online ? 'Online — Supabase conectado: contas, códigos, pets, histórico e rotina sincronizam entre notebook e celulares.' : 'Modo local: sem Supabase configurado, contas, códigos e dados ficam salvos neste aparelho (localStorage).'} {iaConfigurada ? 'IA do Google configurada: a gravação vai para a IA e volta com as probabilidades de cada necessidade.' : 'Sem chave da IA: a análise é feita no aparelho, com as probabilidades da regra. Coloque VITE_GEMINI_API_KEY no .env para ligar a IA (veja o README-IA.md).'} A análise trabalha com probabilidade, não é diagnóstico. Se o pet piorar, procure um veterinário de verdade.</p>
         </div>
       </main>
 

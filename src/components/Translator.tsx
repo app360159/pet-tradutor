@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Mic, Sparkles, Brain, CheckCircle2, AlertTriangle, ArrowRight, AudioWaveform, Heart, Play, Square, Camera } from 'lucide-react';
 import { Pet, SOUNDS, POSTURES, NEED_META } from '../data';
 import type { Analise } from '../engine';
+import { iaConfigurada } from '../lib/ia';
 import Pet3D from './Pet3D';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
   posturaSel: string; setPosturaSel: (v: string) => void;
   analyzing: boolean; resultado: Analise | null; gravando: boolean;
   onGravar: () => void; onAnalisar: () => void; onIrVet: () => void;
-  onAnalisarReal?: (somId: string, metricas: { duracaoSeg: number; volume: number; freqHz: number }) => void;
+  onAnalisarReal?: (somId: string, metricas: { duracaoSeg: number; volume: number; freqHz: number }, audioBlob?: Blob) => void;
 }
 
 export default function Translator({ pet, somSel, setSomSel, posturaSel, setPosturaSel, analyzing, resultado, gravando, onGravar, onAnalisar, onIrVet, onAnalisarReal }: Props) {
@@ -68,8 +69,8 @@ export default function Translator({ pet, somSel, setSomSel, posturaSel, setPost
         const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
         setAudioUrl(URL.createObjectURL(blob));
         const m = await analisarAudio(blob);
-        if (m && onAnalisarReal) onAnalisarReal(somPelasMetricas(m), m);
-        else if (onAnalisarReal) onAnalisarReal(somSel, { duracaoSeg: tempoGrav, volume: 0, freqHz: 0 });
+        if (m && onAnalisarReal) onAnalisarReal(somPelasMetricas(m), m, blob);
+        else if (onAnalisarReal) onAnalisarReal(somSel, { duracaoSeg: tempoGrav, volume: 0, freqHz: 0 }, blob);
       };
       recorderRef.current = rec;
       rec.start();
@@ -130,7 +131,7 @@ export default function Translator({ pet, somSel, setSomSel, posturaSel, setPost
         )}
         {analyzing && (
           <div className="mt-4 space-y-2 text-left">
-            {['Analisando tom e frequência...', 'Lendo postura e linguagem corporal...', 'Cruzando com a rotina e o histórico...'].map((t, i) => (
+            {['Analisando tom e frequência...', ...(iaConfigurada ? ['Consultando a IA do Google com o áudio...'] : []), 'Lendo postura e linguagem corporal...', 'Cruzando com a rotina e o histórico...'].map((t, i) => (
               <div key={t} className="flex items-center gap-2 text-sm font-bold text-blue-800 animate-slide-up" style={{ animationDelay: `${i * 0.4}s` }}><AudioWaveform size={16} /> {t}</div>
             ))}
           </div>
@@ -143,7 +144,7 @@ export default function Translator({ pet, somSel, setSomSel, posturaSel, setPost
           <div className="mt-4 bg-blue-50 border border-blue-100 rounded-2xl p-3">
             <p className="text-xs font-black text-blue-800 uppercase mb-2">Sua gravação — ouça de novo</p>
             <audio controls src={audioUrl} className="w-full" />
-            {metricas && <p className="text-xs font-bold text-slate-600 mt-2">Medido no aparelho: {metricas.duracaoSeg}s • volume {metricas.volume}% • frequência aprox. {metricas.freqHz} Hz. Análise aproximada, sem enviar o áudio para IA paga.</p>}
+            {metricas && <p className="text-xs font-bold text-slate-600 mt-2">Medido no aparelho: {metricas.duracaoSeg}s • volume {metricas.volume}% • frequência aprox. {metricas.freqHz} Hz. {iaConfigurada ? 'Com a chave configurada, o áudio foi enviado à IA do Google para dar as probabilidades.' : 'Análise no aparelho, sem enviar o áudio para IA paga.'}</p>}
           </div>
         )}
         <div className="mt-4 text-left bg-blue-50 border border-blue-100 rounded-2xl p-3">
@@ -213,6 +214,20 @@ export default function Translator({ pet, somSel, setSomSel, posturaSel, setPost
                 <div className="h-3 bg-black/25 rounded-full mt-2 overflow-hidden"><div className="h-full bg-white rounded-full transition-all duration-700" style={{ width: `${resultado.confianca}%` }} /></div>
                 <p className="text-[11px] font-bold mt-1.5 opacity-90">{resultado.confianca >= 90 ? 'Confiança muito alta — padrão bem claro.' : resultado.confianca >= 80 ? 'Confiança alta — padrão consistente.' : 'Confiança moderada — observe mais um pouco.'}</p>
               </div>
+              {resultado.probabilidades && resultado.probabilidades.length > 0 && (
+                <div className="bg-white/20 backdrop-blur rounded-2xl p-3 mt-3 text-left">
+                  <p className="text-xs font-black uppercase tracking-wider">Probabilidades {resultado.fonte === 'ia' ? '— IA do Google' : '— análise no aparelho'}</p>
+                  <div className="space-y-2 mt-2">
+                    {resultado.probabilidades.slice(0, 3).map((p, i) => (
+                      <div key={p.necessidade}>
+                        <div className="flex justify-between text-xs font-black"><span>{i + 1}º {p.necessidade}</span><span>{p.pct}%</span></div>
+                        <div className="h-2.5 bg-black/25 rounded-full mt-1 overflow-hidden"><div className="h-full bg-white rounded-full" style={{ width: `${p.pct}%` }} /></div>
+                      </div>
+                    ))}
+                  </div>
+                  {resultado.fonte !== 'ia' && <p className="text-[11px] font-bold mt-2 opacity-90">Sem chave da IA: probabilidades calculadas no aparelho. Configure a chave grátis para a IA ouvir o áudio (veja o README-IA.md).</p>}
+                </div>
+              )}
               {resultado.urgencia === 'alta' && (
                 <button onClick={onIrVet} className="mt-4 w-full bg-lime-400 text-blue-950 font-black py-3 rounded-2xl flex items-center justify-center gap-2 animate-pulse-ring"><AlertTriangle size={18} /> ALERTA: FALAR COM O VETERINÁRIO</button>
               )}

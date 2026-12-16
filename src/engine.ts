@@ -1,9 +1,35 @@
 import { SOUNDS, POSTURES } from './data';
 
 export interface SimFlags { naoComeu: boolean; dormiuDemais: boolean; naoPasseou: boolean; diasDoente: number; }
+export interface Probabilidade { necessidade: string; pct: number }
 export interface Analise {
   necessidade: string; confianca: number; explicacao: string; acao: string;
   urgencia: 'baixa' | 'media' | 'alta'; tom: string; freq: string; duracao: string;
+  probabilidades: Probabilidade[]; fonte: 'ia' | 'aparelho';
+}
+
+// Distribuição da regra (aparelho): a maior é a confiança da regra e o resto
+// se divide entre as duas outras necessidades mais plausíveis para o contexto.
+const OUTRAS: Record<string, string[]> = {
+  'Dor': ['Ansiedade', 'Tédio'],
+  'Fome': ['Quer carinho', 'Quer passear'],
+  'Ansiedade': ['Dor', 'Tédio'],
+  'Tédio': ['Quer brincar', 'Quer passear'],
+  'Quer passear': ['Quer brincar', 'Quer carinho'],
+  'Quer carinho': ['Quer brincar', 'Fome'],
+  'Quer brincar': ['Quer passear', 'Quer carinho'],
+};
+
+export function distribuicaoDaRegra(necessidade: string, confianca: number): Probabilidade[] {
+  const resto = Math.max(0, 100 - confianca);
+  const [segunda, terceira] = OUTRAS[necessidade] || ['Ansiedade', 'Tédio'];
+  const p2 = Math.round(resto * 0.6);
+  const p3 = resto - p2;
+  return [
+    { necessidade, pct: confianca },
+    ...(p2 > 0 ? [{ necessidade: segunda, pct: p2 }] : []),
+    ...(p3 > 0 ? [{ necessidade: terceira, pct: p3 }] : []),
+  ];
 }
 
 const BASE: Record<string, { necessidade: string; confianca: number; explicacao: string; acao: string }> = {
@@ -82,5 +108,5 @@ export function analisar(somId: string, posturaId: string, flags: SimFlags, petN
   if (petEspecie === 'Gato' && somId.startsWith('latido')) { confianca = Math.max(55, confianca - 20); explicacao += ' Atenção: esse som é típico de cão — confirme se o som gravado foi mesmo do seu gato.'; }
   if (petEspecie === 'Cão' && somId.startsWith('miado')) { confianca = Math.max(55, confianca - 20); explicacao += ' Atenção: esse som é típico de gato — confirme se o som gravado foi mesmo do seu cão.'; }
 
-  return { necessidade, confianca, explicacao, acao, urgencia, tom: som.tom, freq: som.freq, duracao: som.duracao };
+  return { necessidade, confianca, explicacao, acao, urgencia, tom: som.tom, freq: som.freq, duracao: som.duracao, probabilidades: distribuicaoDaRegra(necessidade, confianca), fonte: 'aparelho' };
 }

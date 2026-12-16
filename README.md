@@ -1,7 +1,14 @@
-# Pet Tradutor v5.1 — LIMPO
+# Pet Tradutor v6 — APK pelo CMD (base v5.1 limpa)
 
 App em React + Vite + Tailwind, com o visual azul escuro e verde neon da v4.
 Nesta versão o app abre limpo, só com administrador e usuário.
+
+## Gerar o APK no Windows
+
+Veja o passo a passo completo em **README-APK.md**.
+Resumo: crie o arquivo `.env`, rode `1-gerar-apk.bat` para gerar
+`android\app\build\outputs\apk\debug\app-debug.apk`, ou rode
+`2-abrir-android-studio.bat` para abrir o Android Studio automaticamente.
 
 ## O que foi tirado e limpo na v5.1
 
